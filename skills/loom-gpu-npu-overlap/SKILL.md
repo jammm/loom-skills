@@ -171,21 +171,23 @@ one that fails again and again stays off for the process. Test this path with an
 
 ## What the method reached on gfx1170
 
-Warm request through the saved output at the default steps, one machine. **The GPU-only column is an earlier build** than
-the column with both engines, so a part of each difference is GPU work, and the table does not meet step 1.
+Warm request through the saved output at the default steps, one machine. For the five image workflows both columns come from
+one build with the same seeds, as step 1 asks. **For MiniMax H3 video and LTX-2.3 the GPU-only column is an earlier build**,
+so a part of their difference is GPU work.
 
-| Workflow | Steps | GPU alone, s | GPU and NPU, s | Change | What bounds it now |
-|---|---:|---:|---:|---:|---|
-| Z-Image Turbo, INT8 | 8 | 28.48 | 11.68 | -59 % | shared memory traffic, then the socket power (INFERRED) |
-| Krea 2 Turbo, INT8 | 8 | 55.79 | 25.79 | -54 % | the same |
-| Qwen Image 2.1, INT8 | 25 | 165.2 | 73.65 | -55 % | the work of the array. 20 of the 73.65 s are outside of the sampler |
-| MiniMax H3 Image, INT8 | 6 | 585.9 | 253.4 | -57 % | the array at its own power limit. Attention rows outside the range of its softmax cost about 5 percent |
-| MiniMax H3 video, INT8 | 20 | 1246 | 529.7 | -57 % | the same |
-| P-H3 Image, INT8 | 8 | 102.6 | 63.47 | -38 % | the application prepares 110 weights again in every step |
-| LTX-2.3, BF16 | 8 + 3 | 354.9 | 270.6 | -24 % | the application reads 27 to 30 GB of weights again in every step |
+| Workflow | Steps | GPU alone, s | GPU and NPU, s | Change | Sampler alone | What bounds it now |
+|---|---:|---:|---:|---:|---:|---|
+| Z-Image Turbo, INT8 | 8 | 23.36 | 11.76 | -50 % | -55.0 % | shared memory traffic, then the socket power (INFERRED) |
+| Krea 2 Turbo, INT8 | 8 | 53.46 | 25.98 | -51 % | -54.5 % | the same |
+| Qwen Image 2.1, INT8 | 25 | 163.6 | 73.44 | -55 % | -58.8 % | the work of the array. About 21 of the 73 s are outside of the sampler |
+| MiniMax H3 Image, INT8 | 6 | 569.2 | 254.2 | -55 % | -58.6 % | the array at its own power limit. Attention rows outside the range of its softmax cost about 5 percent |
+| MiniMax H3 video, INT8 | 20 | 1246 | 529.7 | -57 % | not measured | the same |
+| P-H3 Image, INT8 | 8 | 98.39 | 61.54 | -37 % | -38.7 % | the application prepares 110 weights again in every step |
+| LTX-2.3, BF16 | 8 + 3 | 354.9 | 270.6 | -24 % | not measured | the application reads 27 to 30 GB of weights again in every step |
 
-Controls of the same build exist with two steps, sampler / through the saved output: Z-Image Turbo -46 to -47 / -36 to -38
-percent, MiniMax H3 Image -57 / -44, Qwen Image 2.1 -50 / -18, P-H3 Image -24 / -12 percent.
+With only the INT8 products on the array the pictures have the bits of the GPU alone (0 pixel values differ in Z-Image Turbo,
+Krea 2 Turbo, P-H3 Image and Qwen Image 2.1), and the sampler takes 41, 47, 31 and 27 percent less time. The rest of each
+change comes from attention heads and BF16 and FP32 products, whose roundings differ.
 
 The INT8 image workflows give pictures that pass the paired CLIPScore and PickScore comparison with the reference engine,
 whose pictures came from another GPU (gfx1151, for Krea 2 Turbo gfx1201). The last two rows show the limit of the method:
