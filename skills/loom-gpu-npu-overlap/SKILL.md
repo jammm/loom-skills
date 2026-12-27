@@ -182,11 +182,12 @@ so a part of their difference is GPU work.
 | Qwen Image 2.1, INT8 | 25 | 163.6 | 73.44 | -55 % | -58.8 % | the work of the array. About 21 of the 73 s are outside of the sampler |
 | MiniMax H3 Image, INT8 | 6 | 569.2 | 254.2 | -55 % | -58.6 % | the array at its own power limit. Attention rows outside the range of its softmax cost about 5 percent |
 | MiniMax H3 video, INT8 | 20 | 1246 | 529.7 | -57 % | not measured | the same |
-| P-H3 Image, INT8 | 8 | 98.39 | 61.54 | -37 % | -38.7 % | the application prepares 110 weights again in every step |
+| P-H3 Image, INT8 | 8 | 77.07 | 47.49 | -38 % | -43.2 % | the application prepares 110 weights again in every step. One kernel for that preparation in place of nine operators took a steady step from 5.73 to 3.78 s |
 | LTX-2.3, BF16 | 8 + 3 | 354.9 | 270.6 | -24 % | not measured | the application reads 27 to 30 GB of weights again in every step |
 
 With only the INT8 products on the array the pictures have the bits of the GPU alone (0 pixel values differ in Z-Image Turbo,
-Krea 2 Turbo, P-H3 Image and Qwen Image 2.1), and the sampler takes 41, 47, 31 and 27 percent less time. The rest of each
+Krea 2 Turbo, P-H3 Image and Qwen Image 2.1), and the sampler takes 41, 47, 31 and 27 percent less time (P-H3 Image: on the
+build before the kernel of its row). The rest of each
 change comes from attention heads and BF16 and FP32 products, whose roundings differ.
 
 The INT8 image workflows give pictures that pass the paired CLIPScore and PickScore comparison with the reference engine,
